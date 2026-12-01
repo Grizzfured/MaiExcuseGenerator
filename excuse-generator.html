@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>舞萌借口生成器</title>
+<style>
+  * { box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0c11;
+    --panel: rgba(255, 255, 255, .045);
+    --line: rgba(255, 255, 255, .1);
+    --text: #eef1f7;
+    --muted: #98a0b3;
+    --accent: #ffb35c;
+    --accent2: #ff6f61;
+  }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    padding: 44px 20px 56px;
+    min-height: 100%;
+    display: flex;
+    justify-content: center;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(800px 420px at 50% -8%, rgba(255, 150, 90, .16), transparent 62%),
+      radial-gradient(640px 420px at 100% 100%, rgba(90, 140, 255, .10), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  [hidden] { display: none !important; }
+
+  .app {
+    width: min(760px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .head { text-align: center; }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 800;
+    letter-spacing: .02em;
+    background: linear-gradient(100deg, #ffffff 10%, var(--accent) 55%, var(--accent2) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: .06em;
+  }
+
+  .card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 208px;
+    padding: 40px 28px;
+    border-radius: 26px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02));
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .06);
+    backdrop-filter: blur(10px);
+  }
+
+  .display {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .display.pop { animation: pop .42s cubic-bezier(.2, .9, .3, 1.2); }
+
+  @keyframes pop {
+    0%   { opacity: 0; transform: translateY(10px) scale(.97); }
+    60%  { opacity: 1; }
+    100% { opacity: 1; transform: none; }
+  }
+
+  .combo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .slot {
+    max-width: 100%;
+    padding: 4px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .14);
+    font-size: clamp(22px, 3.4vw, 30px);
+    font-weight: 600;
+    line-height: 1.55;
+    text-align: center;
+    word-break: break-word;
+  }
+
+  .sentence-box {
+    max-width: 100%;
+    padding: 8px 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .14);
+    font-size: clamp(17px, 2.4vw, 21px);
+    font-weight: 600;
+    line-height: 1.7;
+    text-align: center;
+    word-break: break-word;
+  }
+
+  .sentence-box.empty {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+    padding: 10px 18px;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    transition: transform .12s ease, background .2s, border-color .2s, color .2s;
+  }
+
+  button:active { transform: scale(.97); }
+
+  .primary {
+    padding: 16px 40px;
+    border-radius: 999px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #241305;
+    background: linear-gradient(135deg, #ffc06e, #ff6f61);
+    box-shadow: 0 14px 34px rgba(255, 110, 90, .28);
+  }
+
+  .primary:hover { transform: translateY(-1px); }
+  .primary:active { transform: translateY(0) scale(.98); }
+
+  .ghost {
+    padding: 16px 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    color: #d7dbe6;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid var(--line);
+  }
+
+  .ghost:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+
+  .ghost.active {
+    color: var(--accent);
+    border-color: rgba(255, 179, 92, .4);
+    background: rgba(255, 179, 92, .08);
+  }
+
+  .editor {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  .editor-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .editor-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+
+  .counts {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .hint,
+  .note {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .group {
+    margin: 0;
+    min-width: 0;
+    padding: 12px 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .group legend {
+    padding: 0 8px;
+    font-size: 12px;
+    letter-spacing: .1em;
+    color: var(--accent);
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .label {
+    font-size: 12px;
+    letter-spacing: .1em;
+    color: var(--accent);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 118px;
+    padding: 12px 14px;
+    resize: vertical;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text);
+    background: rgba(0, 0, 0, .32);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    outline: none;
+  }
+
+  textarea:focus {
+    border-color: rgba(255, 179, 92, .55);
+    box-shadow: 0 0 0 3px rgba(255, 179, 92, .12);
+  }
+
+  #nouns, #adjs { min-height: 150px; }
+
+  .history {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .history h2 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .14em;
+    color: var(--muted);
+  }
+
+  .history ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .history li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 6px;
+    font-size: 13.5px;
+    color: #c6cbd8;
+    border-bottom: 1px dashed rgba(255, 255, 255, .08);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .history li:hover { background: rgba(255, 255, 255, .03); color: #fff; }
+
+  .history .idx {
+    flex: 0 0 22px;
+    font-size: 12px;
+    color: #5f6779;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .history .txt {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .history .mini {
+    flex: none;
+    padding: 2px 8px;
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .foot {
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .04em;
+    color: #6a7286;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translate(-50%, 14px);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #14161c;
+    background: #f5f6fa;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s, transform .22s;
+  }
+
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 560px) {
+    body { padding: 28px 14px 40px; }
+    .card { min-height: 180px; padding: 32px 16px; border-radius: 22px; }
+    .fields { grid-template-columns: 1fr; }
+    .primary { flex: 1 1 auto; padding: 15px 24px; }
+    .ghost { padding: 15px 18px; }
+    .history li { font-size: 13px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <h1>舞萌借口生成器</h1>
+    <p class="sub">每按一次，随机领走一个理由</p>
+  </header>
+
+  <main class="card">
+    <div class="display" id="display" aria-live="polite">
+      <div class="sentence-box empty">点击下面的按钮开始</div>
+    </div>
+  </main>
+
+  <div class="actions">
+    <button class="primary" id="gen" type="button">生成借口</button>
+    <button class="ghost" id="copy" type="button">复制</button>
+    <button class="ghost" id="editToggle" type="button">编辑词库</button>
+  </div>
+
+  <section class="editor" id="editor" hidden>
+    <div class="editor-head">
+      <h2>编辑词库</h2>
+      <span class="counts" id="counts"></span>
+    </div>
+    <p class="hint">每行一条，空行自动忽略，重复项自动合并。改动会立即保存到本机浏览器。</p>
+
+    <fieldset class="group">
+      <legend>组合型 · 随机</legend>
+      <div class="fields">
+        <label class="field">
+          <span class="label">名词</span>
+          <textarea id="nouns" spellcheck="false" placeholder="这机况&#10;谱师&#10;风扇"></textarea>
+        </label>
+        <label class="field">
+          <span class="label">形容词 / 状态</span>
+          <textarea id="adjs" spellcheck="false" placeholder="我都想笑了&#10;就离谱&#10;有问题"></textarea>
+        </label>
+      </div>
+      <p class="note">随机一个名词 + 随机一个形容词，直接拼接，不做对应。</p>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>组合型 · 人物对应</legend>
+      <textarea id="person" spellcheck="false" placeholder="路人小孩|离谱"></textarea>
+      <p class="note">每行写成「名词|形容词」，名词只会和同一行里的形容词组合；多个形容词用 | 接着写。写进这里的名词不会再出现在「随机」组合里。</p>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>完整句</legend>
+      <textarea id="sentences" spellcheck="false" placeholder="拼机的有狐臭"></textarea>
+    </fieldset>
+  </section>
+
+  <section class="history">
+    <h2>最近的借口</h2>
+    <ul id="historyList"></ul>
+  </section>
+
+  <footer class="foot">词库保存在本机浏览器里 · 按空格键也能生成</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'excuse-generator-v1';
+
+  // 组合型占比：0.88 = 88% 组合型 / 12% 完整句
+  var COMBO_RATE = 0.88;
+
+  // 组合型内部不设固定比例：按各分类里名词的条目数分配概率
+
+  var MINI = {
+    plain: '随机',
+    person: '人物',
+    sentence: '完整'
+  };
+
+  // 词库完全按你自己的内容，不预置任何额外词条
+  var DEFAULTS = {
+    nouns: [
+      '这机况', '谱师', '这个4号键', '这内屏', '这个touch', '这歌星星',
+      '风扇', '机厅', '世嘉的网', '路人小孩', '这谱定数', '旁边E舞喇叭',
+      '大b队', '绝赞', '挂哥', '垃圾节奏', '星星撞尾', '情感调动',
+      '这谱手感', '这歌尾杀'
+    ],
+    adjs: [
+      '我都想笑了', '别太离谱', '啥比啊', '有问题', '不太好',
+      '阴成啥了', '真恶心', '有点司凤', '烂完了', '你继续'
+    ],
+    person: [
+      '拼机的|有狐臭|在拆机|开鬼歌|到底在喊啥|不洗澡',
+      '耳机|声音太小了|缠到手了',
+      '机厅空调|热死|冷死'
+    ],
+    sentences: [
+      '这都没鸟吗',
+      '这都没鸟加',
+      '再给我1血就过了',
+      '少一粉就鸟加'
+    ]
+  };
+
+  var el = {
+    display: document.getElementById('display'),
+    gen: document.getElementById('gen'),
+    copy: document.getElementById('copy'),
+    editToggle: document.getElementById('editToggle'),
+    editor: document.getElementById('editor'),
+    counts: document.getElementById('counts'),
+    histList: document.getElementById('historyList'),
+    toast: document.getElementById('toast'),
+    nounBox: document.getElementById('nouns'),
+    adjBox: document.getElementById('adjs'),
+    personBox: document.getElementById('person'),
+    sentBox: document.getElementById('sentences')
+  };
+
+  var state = loadState();
+  var recent = [];
+  var lastKey = '';
+  var currentText = '';
+  var saveTimer = null;
+  var toastTimer = null;
+
+  function cloneDefaults() {
+    return {
+      nouns: DEFAULTS.nouns.slice(),
+      adjs: DEFAULTS.adjs.slice(),
+      person: DEFAULTS.person.slice(),
+      sentences: DEFAULTS.sentences.slice()
+    };
+  }
+
+  // 旧版存档缺少 person 时补空数组，不塞任何预设词
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var data = JSON.parse(raw);
+        if (data &&
+            Array.isArray(data.nouns) &&
+            Array.isArray(data.adjs) &&
+            Array.isArray(data.sentences)) {
+          return {
+            nouns: data.nouns.map(String),
+            adjs: data.adjs.map(String),
+            person: Array.isArray(data.person) ? data.person.map(String) : [],
+            sentences: data.sentences.map(String)
+          };
+        }
+      }
+    } catch (err) { /* 读取失败就用默认词库 */ }
+    return cloneDefaults();
+  }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) { /* 隐私模式下可能写不进去，忽略即可 */ }
+  }
+
+  function pick(list) {
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  function parseList(value) {
+    var seen = {};
+    var out = [];
+    value.split(/\r?\n/).forEach(function (line) {
+      var item = line.trim();
+      if (item && !seen[item]) {
+        seen[item] = true;
+        out.push(item);
+      }
+    });
+    return out;
+  }
+
+  // 「名词|形容词|形容词…」→ [{ noun, adjs }]，同一个名词的多行会合并
+  function parsePairs(lines) {
+    var map = Object.create(null);
+    var order = [];
+    var invalid = 0;
+
+    lines.forEach(function (line) {
+      var parts = String(line).split(/[|｜]/).map(function (part) {
+        return part.trim();
+      }).filter(Boolean);
+
+      if (parts.length < 2) {
+        if (String(line).trim()) invalid += 1;
+        return;
+      }
+
+      var noun = parts[0];
+      if (!map[noun]) {
+        map[noun] = [];
+        order.push(noun);
+      }
+      parts.slice(1).forEach(function (adj) {
+        if (map[noun].indexOf(adj) === -1) map[noun].push(adj);
+      });
+    });
+
+    return {
+      items: order.map(function (noun) {
+        return { noun: noun, adjs: map[noun] };
+      }),
+      invalid: invalid
+    };
+  }
+
+  function pickKind(kinds, weights) {
+    var total = 0;
+    kinds.forEach(function (kind) {
+      total += weights[kind] || 0;
+    });
+    var roll = Math.random() * total;
+    for (var i = 0; i < kinds.length; i += 1) {
+      roll -= weights[kinds[i]] || 0;
+      if (roll <= 0) return kinds[i];
+    }
+    return kinds[kinds.length - 1];
+  }
+
+  function animateDisplay() {
+    el.display.classList.remove('pop');
+    void el.display.offsetWidth;
+    el.display.classList.add('pop');
+  }
+
+  function makeSlot(value) {
+    var slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.textContent = value;
+    return slot;
+  }
+
+  function render(kind, noun, adj, text) {
+    el.display.textContent = '';
+
+    if (kind === 'sentence') {
+      var box = document.createElement('div');
+      box.className = 'sentence-box';
+      box.textContent = text;
+      el.display.appendChild(box);
+    } else {
+      var row = document.createElement('div');
+      row.className = 'combo';
+      row.appendChild(makeSlot(noun));
+      row.appendChild(makeSlot(adj));
+      el.display.appendChild(row);
+    }
+
+    animateDisplay();
+  }
+
+  function showEmpty() {
+    currentText = '';
+    lastKey = '';
+    el.display.textContent = '';
+
+    var box = document.createElement('div');
+    box.className = 'sentence-box empty';
+    box.textContent = '词库空了，先去「编辑词库」里补几条吧。';
+    el.display.appendChild(box);
+
+    animateDisplay();
+  }
+
+  function generate(options) {
+    options = options || {};
+
+    var person = parsePairs(state.person);
+
+    // 已放进「人物对应」的名词，不再参与随机组合，保证它只和指定的形容词搭配
+    var paired = Object.create(null);
+    person.items.forEach(function (item) {
+      paired[item.noun] = true;
+    });
+    var plainNouns = state.nouns.filter(function (noun) {
+      return !paired[noun];
+    });
+
+    // 组合型内部按名词条目数分配：随机 20 个名词就占 20 份，人物 3 组就占 3 份
+    var kinds = [];
+    var weights = {};
+    if (plainNouns.length > 0 && state.adjs.length > 0) {
+      kinds.push('plain');
+      weights.plain = plainNouns.length;
+    }
+    if (person.items.length > 0) {
+      kinds.push('person');
+      weights.person = person.items.length;
+    }
+
+    if (kinds.length === 0 && state.sentences.length === 0) {
+      showEmpty();
+      return;
+    }
+
+    var kind;
+    var noun = '';
+    var adj = '';
+    var text = '';
+    var key = '';
+    var tries = 0;
+
+    do {
+      if (kinds.length > 0 && (Math.random() < COMBO_RATE || state.sentences.length === 0)) {
+        kind = pickKind(kinds, weights);
+      } else {
+        kind = 'sentence';
+      }
+
+      if (kind === 'sentence') {
+        text = pick(state.sentences);
+      } else if (kind === 'plain') {
+        noun = pick(plainNouns);
+        adj = pick(state.adjs);
+        text = noun + adj;
+      } else {
+        var item = pick(person.items);
+        noun = item.noun;
+        adj = pick(item.adjs);
+        text = noun + adj;
+      }
+
+      key = kind + '|' + text;
+      tries += 1;
+    } while (key === lastKey && tries < 12);
+
+    lastKey = key;
+    currentText = text;
+
+    render(kind, noun, adj, text);
+
+    if (options.record !== false) addRecent(text, kind);
+  }
+
+  function addRecent(text, type) {
+    recent.unshift({ text: text, type: type });
+
+    var seen = {};
+    recent = recent.filter(function (item) {
+      if (seen[item.text]) return false;
+      seen[item.text] = true;
+      return true;
+    }).slice(0, 6);
+
+    renderRecent();
+  }
+
+  function renderRecent() {
+    el.histList.textContent = '';
+
+    recent.forEach(function (item, index) {
+      var li = document.createElement('li');
+      li.title = '点击复制';
+
+      var idx = document.createElement('span');
+      idx.className = 'idx';
+      idx.textContent = String(index + 1).padStart(2, '0');
+
+      var txt = document.createElement('span');
+      txt.className = 'txt';
+      txt.textContent = item.text;
+
+      var mini = document.createElement('span');
+      mini.className = 'mini';
+      mini.textContent = MINI[item.type] || '完整';
+
+      li.appendChild(idx);
+      li.appendChild(txt);
+      li.appendChild(mini);
+
+      li.addEventListener('click', function () {
+        copyText(item.text).then(function (ok) {
+          showToast(ok ? '已复制这条借口' : '复制失败，请手动选中');
+        });
+      });
+
+      el.histList.appendChild(li);
+    });
+  }
+
+  function showToast(message) {
+    el.toast.textContent = message;
+    el.toast.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      el.toast.classList.remove('show');
+    }, 1800);
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.top = '-9999px';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (err) {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () {
+        return true;
+      }).catch(function () {
+        return fallbackCopy(text);
+      });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function updateCounts() {
+    var person = parsePairs(state.person);
+
+    var text = '随机 ' + state.nouns.length + '+' + state.adjs.length +
+      ' · 人物 ' + person.items.length + ' 组' +
+      ' · 完整句 ' + state.sentences.length;
+
+    if (person.invalid > 0) text += ' · 已忽略 ' + person.invalid + ' 行（缺少 |）';
+    el.counts.textContent = text;
+  }
+
+  function populateEditor() {
+    el.nounBox.value = state.nouns.join('\n');
+    el.adjBox.value = state.adjs.join('\n');
+    el.personBox.value = state.person.join('\n');
+    el.sentBox.value = state.sentences.join('\n');
+  }
+
+  function commitEditor() {
+    state.nouns = parseList(el.nounBox.value);
+    state.adjs = parseList(el.adjBox.value);
+    state.person = parseList(el.personBox.value);
+    state.sentences = parseList(el.sentBox.value);
+    saveState();
+    updateCounts();
+  }
+
+  function onEditorInput() {
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(commitEditor, 200);
+  }
+
+  function setEditing(on) {
+    if (!on) {
+      window.clearTimeout(saveTimer);
+      commitEditor();
+    }
+    el.editor.hidden = !on;
+    el.editToggle.textContent = on ? '完成' : '编辑词库';
+    el.editToggle.classList.toggle('active', on);
+  }
+
+  el.gen.addEventListener('click', function () {
+    generate();
+  });
+
+  el.copy.addEventListener('click', function () {
+    if (!currentText) {
+      showToast('还没有借口可复制');
+      return;
+    }
+    copyText(currentText).then(function (ok) {
+      showToast(ok ? '已复制到剪贴板' : '复制失败，请手动选中');
+    });
+  });
+
+  el.editToggle.addEventListener('click', function () {
+    setEditing(el.editor.hidden);
+  });
+
+  el.nounBox.addEventListener('input', onEditorInput);
+  el.adjBox.addEventListener('input', onEditorInput);
+  el.personBox.addEventListener('input', onEditorInput);
+  el.sentBox.addEventListener('input', onEditorInput);
+
+  document.addEventListener('keydown', function (event) {
+    if (event.code !== 'Space' && event.key !== ' ') return;
+    var target = event.target;
+    if (target && (target.tagName === 'TEXTAREA' ||
+                   target.tagName === 'INPUT' ||
+                   target.tagName === 'BUTTON' ||
+                   target.isContentEditable)) return;
+    event.preventDefault();
+    generate();
+  });
+
+  populateEditor();
+  updateCounts();
+  generate();
+})();
+</script>
+</body>
+</html>
